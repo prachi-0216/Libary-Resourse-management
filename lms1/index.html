@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Cupboard Visualizer</title>
+  <style>
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #f8f5ef, #ece3d5);
+      color: #4d4d00;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    
+    .app {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #fffaf2;
+      border: 1px solid #f5e6b3;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(180, 140, 0, 0.12);
+      --shelves: 4;
+      --door-fill: #d4a500;
+      --door-border: #998800;
+      --door-glass: transparent;
+      --door-gap: 8px;
+      --handle-left: 50%;
+      --handle-right: 50%;
+    }
+    
+    h1, .preview-title { color: #998800; }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .preview-title { margin: 4px 0 10px; font-size: 1.05rem; }
+    
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    fieldset {
+      border: 1px solid #d4b800;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 0;
+      background: #fff;
+    }
+    
+    legend {
+      padding: 0 6px;
+      font-weight: 600;
+      color: #998800;
+    }
+    
+    .option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 12px 0 0;
+      cursor: pointer;
+    }
+    
+    .state-row { display: flex; gap: 8px; margin-top: 6px; }
+    .state-row input { position: absolute; opacity: 0; }
+    
+    .state-pill {
+      flex: 1;
+      text-align: center;
+      border: 1px solid #d4b800;
+      border-radius: 8px;
+      padding: 8px;
+      font-weight: 600;
+      background: #fff;
+      color: #998800;
+      cursor: pointer;
+    }
+    
+    #state-open:checked + .state-pill,
+    #state-close:checked + .state-pill {
+      background: #b8b800;
+      border-color: #b8b800;
+      color: #fff;
+    }
+    
+    .room {
+      border: 1px solid #f5e6b3;
+      border-radius: 12px;
+      padding: 18px;
+      background:
+        linear-gradient(#f5ecdf, #efe1ce) top/100% 84% no-repeat,
+        linear-gradient(#d4a500, #e6b800) bottom/100% 16% no-repeat;
+      min-height: 320px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(140px, 1fr));
+      align-items: end;
+      gap: 14px;
+      position: relative;
+    }
+    
+    .room::after {
+      content: "DOOR: OPEN";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #dff4e1;
+      color: #1f6a2f;
+      border: 1px solid #7ebe88;
+      z-index: 10;
+    }
+    
+    .cupboard {
+      height: 270px;
+      border-radius: 8px;
+      border: 3px solid #998800;
+      background: #f5e6b3;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 3px #d4b800;
+    }
+    
+    .cupboard::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      background:
+        repeating-linear-gradient(to bottom, transparent, transparent calc(100% / var(--shelves) - 3px), #000 calc(100% / var(--shelves) - 3px), #000 calc(100% / var(--shelves))),
+        repeating-linear-gradient(to right, transparent, transparent calc(100% / 3 - 2px), rgba(0,0,0,.3) calc(100% / 3 - 2px), rgba(0,0,0,.3) calc(100% / 3));
+      opacity: 0.85;
+      z-index: 1;
+    }
+    
+    .doors {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--door-gap);
+      padding: 8px;
+      z-index: 2;
+    }
+    
+    .door {
+      border: 2px solid var(--door-border);
+      border-radius: 5px;
+      background: linear-gradient(to bottom right, rgba(255,255,255,.15), rgba(0,0,0,.06)), var(--door-glass), var(--door-fill);
+      position: relative;
+      transition: transform 360ms ease, box-shadow 300ms ease;
+    }
+    
+    .door::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 28px;
+      margin-top: -14px;
+      background: #4d4d00;
+      border-radius: 4px;
+    }
+    
+    .door.left::after { right: var(--handle-left); }
+    .door.right::after { left: var(--handle-right); }
+    
+    .flaps {
+      display: none;
+      position: absolute;
+      inset: 8px;
+      z-index: 3;
+      gap: 6px;
+    }
+    
+    .flap {
+      border: 2px solid var(--door-border);
+      border-radius: 5px 5px 9px 9px;
+      background: var(--door-fill);
+      position: relative;
+    }
+    
+    .flap::after {
+      content: "";
+      position: absolute;
+      right: 48%;
+      bottom: 5px;
+      width: 24px;
+      height: 6px;
+      background: #4d4d00;
+      border-radius: 4px;
+    }
+    
+    .c2, .c3 { display: none; }
+    .app:has(#cup-2:checked) .c2,
+    .app:has(#cup-3:checked) .c2,
+    .app:has(#cup-3:checked) .c3 { display: block; }
+    
+    .app:has(#shelf-2:checked) { --shelves: 2; }
+    .app:has(#shelf-3:checked) { --shelves: 3; }
+    .app:has(#shelf-5:checked) { --shelves: 5; }
+    
+    .app:has(#door-glass:checked) {
+      --door-fill: #f5e6b3;
+      --door-border: #b8b800;
+      --door-glass: linear-gradient(to bottom right, rgba(177,233,255,.38), rgba(230,247,255,.08));
+    }
+    
+    .app:has(#door-sliding:checked) {
+      --door-fill: #e6b800;
+      --door-border: #b8b800;
+      --door-gap: 0;
+      --handle-left: 12%;
+      --handle-right: 12%;
+    }
+    
+    .app:has(#door-lock:checked) {
+      --door-fill: #e6b800;
+      --door-border: #998800;
+    }
+    
+    .app:has(#door-top-slide:checked) {
+      --door-fill: #e6b800;
+      --door-border: #b8b800;
+      --door-gap: 0;
+    }
+    
+    .app:has(#door-top-slide:checked) .doors { display: none; }
+    .app:has(#door-top-slide:checked) .flaps { display: grid; }
+    
+    .app:has(#shelf-2:checked):has(#door-top-slide:checked) .flaps { grid-template-rows: repeat(2, 1fr); }
+    .app:has(#shelf-3:checked):has(#door-top-slide:checked) .flaps { grid-template-rows: repeat(3, 1fr); }
+    .app:has(#shelf-4:checked):has(#door-top-slide:checked) .flaps { grid-template-rows: repeat(4, 1fr); }
+    .app:has(#shelf-5:checked):has(#door-top-slide:checked) .flaps { grid-template-rows: repeat(5, 1fr); }
+    
+    .app:has(#shelf-2:checked):has(#door-top-slide:checked) .flap:nth-child(n+3),
+    .app:has(#shelf-3:checked):has(#door-top-slide:checked) .flap:nth-child(n+4),
+    .app:has(#shelf-4:checked):has(#door-top-slide:checked) .flap:nth-child(n+5) { display: none; }
+    
+    .app:has(#door-sliding:checked):has(#state-open:checked) .door.left { transform: translateX(28px); z-index: 3; }
+    .app:has(#door-sliding:checked):has(#state-open:checked) .door.right { transform: translateX(-28px); }
+    
+    .app:has(#door-top-slide:checked):has(#state-open:checked) .flap { transform: translateY(-16px); }
+    
+    .app:has(#state-open:checked):not(:has(#door-sliding:checked)):not(:has(#door-top-slide:checked)) .door.left {
+      transform-origin: left center;
+      transform: perspective(320px) rotateY(-60deg);
+      box-shadow: 0 10px 16px rgba(0,0,0,.2);
+    }
+    
+    .app:has(#state-open:checked):not(:has(#door-sliding:checked)):not(:has(#door-top-slide:checked)) .door.right {
+      transform-origin: right center;
+      transform: perspective(320px) rotateY(60deg);
+      box-shadow: 0 10px 16px rgba(0,0,0,.2);
+    }
+    
+    .app:has(#state-close:checked) .cupboard::before { opacity: 0.28; }
+    .app:has(#state-close:checked) .door { filter: brightness(0.92); box-shadow: none; }
+    .app:has(#state-close:checked) .room::after { content: "DOOR: CLOSE"; background: #f4dede; color: #7a1f1f; border-color: #d29393; }
+    
+    .app:has(#door-lock:checked) .doors::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffeb3b, #d4a500 65%, #998800 100%);
+      border: 1px solid #998800;
+      z-index: 5;
+    }
+    
+    @media(max-width: 700px) {
+      .room { grid-template-columns: 1fr; }
+      .cupboard { max-width: 260px; width: 100%; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Library Management Cupboard View</h1>
+    
+    <div class="controls">
+      <fieldset>
+        <legend>No. of Cupboards</legend>
+        <label class="option"><input id="cup-1" type="radio" name="cupboards" checked /> 1</label>
+        <label class="option"><input id="cup-2" type="radio" name="cupboards" /> 2</label>
+        <label class="option"><input id="cup-3" type="radio" name="cupboards" /> 3</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>No. of Shelves</legend>
+        <label class="option"><input id="shelf-2" type="radio" name="shelves" /> 2</label>
+        <label class="option"><input id="shelf-3" type="radio" name="shelves" /> 3</label>
+        <label class="option"><input id="shelf-4" type="radio" name="shelves" checked /> 4</label>
+        <label class="option"><input id="shelf-5" type="radio" name="shelves" /> 5</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Type of Doors</legend>
+        <label class="option"><input id="door-solid" type="radio" name="doorType" checked /> Solid</label>
+        <label class="option"><input id="door-glass" type="radio" name="doorType" /> Glass</label>
+        <label class="option"><input id="door-sliding" type="radio" name="doorType" /> Sliding</label>
+        <label class="option"><input id="door-lock" type="radio" name="doorType" /> Lock System</label>
+        <label class="option"><input id="door-top-slide" type="radio" name="doorType" /> Top Slide</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Door State</legend>
+        <div class="state-row">
+          <input id="state-open" type="radio" name="doorState" checked />
+          <label class="state-pill" for="state-open">Open</label>
+          <input id="state-close" type="radio" name="doorState" />
+          <label class="state-pill" for="state-close">Close</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <h2 class="preview-title">Virtual Cupboard View</h2>
+    <div class="room">
+      <div class="cupboard c1">
+        <div class="doors">
+          <div class="door left"></div>
+          <div class="door right"></div>
+        </div>
+        <div class="flaps">
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+        </div>
+      </div>
+
+      <div class="cupboard c2">
+        <div class="doors">
+          <div class="door left"></div>
+          <div class="door right"></div>
+        </div>
+        <div class="flaps">
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+        </div>
+      </div>
+
+      <div class="cupboard c3">
+        <div class="doors">
+          <div class="door left"></div>
+          <div class="door right"></div>
+        </div>
+        <div class="flaps">
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+          <div class="flap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
