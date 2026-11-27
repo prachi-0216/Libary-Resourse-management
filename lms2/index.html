@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Cupboard Visualizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Auth Container -->
+  <div id="auth-container" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-tab="login">Login</button>
+        <button type="button" class="auth-tab" data-tab="register">Register</button>
+      </div>
+
+      <div id="login-tab" class="auth-form active">
+        <h2>Customer Login</h2>
+        <form id="login-form">
+          <input type="email" id="login-email" placeholder="Email Address" required />
+          <input type="tel" id="login-phone" placeholder="Phone Number (10 digits)" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" required />
+          <button type="submit">Login</button>
+        </form>
+      </div>
+
+      <div id="register-tab" class="auth-form">
+        <h2>New Customer</h2>
+        <form id="register-form">
+          <input type="text" id="register-name" placeholder="Full Name" required />
+          <input type="email" id="register-email" placeholder="Email Address" required />
+          <input type="tel" id="register-phone" placeholder="Phone Number (10 digits)" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" required />
+          <button type="submit">Register & Save</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>Library Management Cupboard Visualizer</h1>
+        <p class="subtitle">Height-Range Shelving Calculator</p>
+      </div>
+      <div id="customer-info" style="display: none;">
+        <div class="customer-details">
+          <span id="customer-name"></span>
+          <span id="customer-id" class="customer-id"></span>
+        </div>
+        <button type="button" id="logout-btn">Logout</button>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <fieldset>
+        <legend>Cupboard Dimensions & Shelving</legend>
+        
+        <div class="control-group">
+          <label for="cupboards-input">Number of Cupboards (1-3):</label>
+          <input type="number" id="cupboards-input" min="1" max="3" value="1" />
+        </div>
+
+        <div class="control-group">
+          <label for="height-input">Cupboard Height (250px - 600px):</label>
+          <input type="number" id="height-input" min="250" max="600" value="270" />
+        </div>
+
+        <div class="control-group">
+          <div class="label-with-badge">
+            <label for="shelves-input">Number of Shelves:</label>
+            <span id="shelf-recommendation-badge" class="badge-suggestion">Range 250-299px: Max 2 Shelves</span>
+          </div>
+          <div class="shelf-input-row">
+            <input type="number" id="shelves-input" min="1" max="2" value="2" />
+            <button type="button" id="apply-recommendation-btn">Set Max Allowed</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="width-input">Cupboard Width (120px - 300px):</label>
+          <input type="number" id="width-input" min="120" max="300" value="160" />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Door Configuration</legend>
+        <div class="control-group">
+          <label for="door-type-input">Type of Doors:</label>
+          <select id="door-type-input">
+            <option value="solid">Solid Panel</option>
+            <option value="glass">Glass Panel</option>
+            <option value="sliding">Sliding Door</option>
+            <option value="lock">Lock System</option>
+            <option value="top-slide">Top Slide</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Door State:</label>
+          <div class="state-row">
+            <input id="state-open" type="radio" name="doorState" value="open" checked />
+            <label class="state-pill" for="state-open">Open</label>
+            <input id="state-close" type="radio" name="doorState" value="close" />
+            <label class="state-pill" for="state-close">Close</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div id="warning-container" class="warning-container" style="display: none;">
+        <div class="warning-message"></div>
+      </div>
+    </div>
+
+    <h2 class="preview-title">Virtual Cupboard View</h2>
+    <div class="room">
+      <div class="cupboard c1">
+        <div class="shelves-lines"></div>
+        <div class="doors">
+          <div class="door left"></div>
+          <div class="door right"></div>
+        </div>
+        <div class="flaps"></div>
+      </div>
+
+      <div class="cupboard c2">
+        <div class="shelves-lines"></div>
+        <div class="doors">
+          <div class="door left"></div>
+          <div class="door right"></div>
+        </div>
+        <div class="flaps"></div>
+      </div>
+
+      <div class="cupboard c3">
+        <div class="shelves-lines"></div>
+        <div class="doors">
+          <div class="door left"></div>
+          <div class="door right"></div>
+        </div>
+        <div class="flaps"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
