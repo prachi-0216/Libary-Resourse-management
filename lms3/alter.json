@@ -1,0 +1,98 @@
+{
+  "source": "C:\\Users\\agarw\\OneDrive\\Desktop\\lms\\lms2\\config.json",
+  "alterations": {
+    "CUST_1790697797002": {
+      "id": "CUST_1790697797002",
+      "altered": {
+        "name": "hhfhfrhf",
+        "email": "ffjfeherkhkeerk@gamil.com",
+        "phone": "7764433133",
+        "alternatePhone": "4646547463",
+        "requests": ""
+      },
+      "changedFields": [
+        "phone",
+        "alternatePhone"
+      ],
+      "alteredAt": "2026-09-29T16:04:52.957Z"
+    },
+    "CUST_1790844104195": {
+      "id": "CUST_1790844104195",
+      "altered": {
+        "name": "piya",
+        "email": "bhfhfjfr@gmail.com",
+        "phone": "5623742742",
+        "alternatePhone": "",
+        "requests": "ifiwfrhkerkj",
+        "book": "2",
+        "settings": {
+          "cupboards": 3,
+          "height": 350,
+          "width": 300,
+          "shelves": 4,
+          "doorType": "solid",
+          "doorState": "open",
+          "updatedAt": "2026-10-05T06:08:05.566Z"
+        }
+      },
+      "changedFields": [
+        "custom.book",
+        "custom.test"
+      ],
+      "removedFields": [
+        "custom.test"
+      ],
+      "alteredAt": "2026-10-05T06:08:46.306Z"
+    },
+    "CUST_1792680994595": {
+      "id": "CUST_1792680994595",
+      "altered": {
+        "name": "prachi",
+        "email": "agarwal@gamil.com",
+        "phone": "9883112758",
+        "alternatePhone": "",
+        "requests": "",
+        "settings": {
+          "cupboards": 1,
+          "shelves": 2,
+          "doorType": "solid",
+          "doorState": "open",
+          "height": 270,
+          "width": 160,
+          "updatedAt": "2026-10-22T14:56:34.595Z"
+        },
+        "bnb": "7"
+      },
+      "changedFields": [
+        "custom.bnb"
+      ],
+      "removedFields": [],
+      "alteredAt": "2026-10-22T14:58:13.747Z"
+    },
+    "CUST_1795798601691": {
+      "id": "CUST_1795798601691",
+      "altered": {
+        "name": "prachi",
+        "email": "agarwal1602@gmail.com",
+        "phone": "9883112758",
+        "alternatePhone": "",
+        "requests": "",
+        "settings": {
+          "cupboards": 1,
+          "shelves": 2,
+          "doorType": "solid",
+          "doorState": "open",
+          "height": 270,
+          "width": 160,
+          "updatedAt": "2026-11-27T16:56:41.691Z"
+        },
+        "book": "3"
+      },
+      "changedFields": [
+        "custom.book"
+      ],
+      "removedFields": [],
+      "alteredAt": "2026-11-27T16:57:40.311Z"
+    }
+  }
+}

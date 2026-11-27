@@ -1,0 +1,9 @@
+{
+  "name": "library-cupboard-visualizer",
+  "version": "2.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js ./../lms2/config.json"
+  },
+  "dependencies": { "express": "^4.19.2" }
+}
